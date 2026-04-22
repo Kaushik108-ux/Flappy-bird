@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Flappy Bird</title>
+    <link rel="stylesheet" href="./style.css" />
+    <style>
+      /* Show live score upward in black color */
+      #liveScoreTop {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #000;
+        background: rgba(255,255,255,0.45);
+        padding: 0.18em 0.6em;
+        border-radius: 0.5em;
+        pointer-events: none;
+        user-select: none;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      }
+      @media (max-width: 500px) {
+        #liveScoreTop {
+          font-size: 1.5rem;
+          top: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- LIVE SCORE AT THE TOP IN BLACK -->
+      <div id="liveScoreTop">0</div>
+
+      <div class="hud" aria-live="polite">
+        <div class="hud__left">
+          <div class="title">Flappy Bird</div>
+          <div class="help">Tap / Click / Space to flap</div>
+        </div>
+        <div class="hud__right">
+          <div class="score">Score: <span id="score">0</span></div>
+          <div class="best">Best: <span id="best">0</span></div>
+        </div>
+      </div>
+
+      <div class="game">
+        <canvas id="game" width="420" height="720" aria-label="Flappy Bird game canvas"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="panel">
+            <div class="panel__title" id="overlayTitle">Flappy Bird</div>
+            <div class="panel__body" id="overlayBody">
+              Tap / Click / Press Space to start and flap.
+            </div>
+            <div class="panel__hint">On game over, it restarts automatically.</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <span>Controls: <kbd>Space</kbd> / touch / click</span>
+        <span class="sep">•</span>
+        <span>Avoid the pipes</span>
+      </footer>
+    </main>
+
+    <!-- Slightly slow down the speed of the bird by injecting a new global parameter,
+         to be referenced in game.js. The default value for birdSpeedMultiplier should be 0.85
+         (slows down by 15%). 
+         game.js should be updated to multiply bird's velocity increment and gravity by this value. -->
+    <script>
+      // Slow down bird speed slightly (reference in game.js)
+      window.birdSpeedMultiplier = 0.85;
+    </script>
+    <script>
+      // GAP BETWEEN CONSECUTIVE OBSTACLES:
+      // Add a small gap between consecutive pipes (obstacles) by injecting a new global parameter,
+      // to be referenced in game.js. The default value for pipeGapOffset should be 18 (pixels).
+      // game.js should use this value to offset the x-position of each newly spawned pipe
+      // so there's a consistent horizontal gap between consecutive pipes.
+      window.pipeGapOffset = 18;
+    </script>
+    <script>
+      // Syncs the top live score with the usual in-game score
+      const scoreElement = document.getElementById('score');
+      const liveScoreTop = document.getElementById('liveScoreTop');
+      // If game.js ever changes window.score directly, consider using a MutationObserver or event.
+      // Here we set up a MutationObserver to track changes in #score and mirror to #liveScoreTop
+      if (scoreElement && liveScoreTop) {
+        const observer = new MutationObserver(function() {
+          liveScoreTop.textContent = scoreElement.textContent;
+        });
+        observer.observe(scoreElement, { childList: true });
+        // Initial set
+        liveScoreTop.textContent = scoreElement.textContent;
+      }
+    </script>
+    <script src="./game.js"></script>
+  </body>
+</html>
